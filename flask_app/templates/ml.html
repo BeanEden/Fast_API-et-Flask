@@ -13,16 +13,21 @@
     <div class="col-md-4">
         <form method="post">
             <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
-            <input type="text" name="model_type" placeholder="logreg | rf" value="rf">
-            <button type="submit" name="action" value="train" class="btn btn-success">2. Entraîner Baseline</button>
+            <div class="input-group">
+                <select name="model_type" class="form-select">
+                    <option value="rf">Random Forest</option>
+                    <option value="logreg">Logistic Regression</option>
+                </select>
+                <button type="submit" name="action" value="train" class="btn btn-success">2. Entraîner</button>
+            </div>
         </form>
     </div>
     {% endif %}
     {% if model_id %}
-    <div class="col-md-4">
+    <div class="col-md-4 text-end">
         <form method="post">
             <input type="hidden" name="model_id" value="{{ model_id }}">
-            <button type="submit" name="action" value="predict" class="btn btn-warning">3. Prédire (Sample)</button>
+            <button type="submit" name="action" value="predict" class="btn btn-warning">3. Prédire (Exemple)</button>
         </form>
     </div>
     {% endif %}
@@ -30,22 +35,127 @@
 
 {% if metrics %}
 <div class="card mt-3">
-    <div class="card-header">Métriques du Modèle</div>
+    <div class="card-header bg-dark text-white">Performances du Modèle</div>
     <div class="card-body">
-        <ul>
-            {% for k, v in metrics.items() %}
-            <li><b>{{ k|upper }}</b>: {{ v|round(3) }}</li>
-            {% endfor %}
-        </ul>
+        <div class="row mb-3">
+            <div class="col">
+                <h5>Métriques Globales</h5>
+                {% for k, v in metrics.items() %}
+                {% if k != 'classification_report' and v is number %}
+                <span class="badge bg-info text-dark fs-6 me-2 mb-2">{{ k|replace('_', ' ')|title }}: {{ v|round(4)
+                    }}</span>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if metrics.classification_report %}
+        <h5>Rapport de Classification</h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Classe</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                        <th>Support</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for label, stats in metrics.classification_report.items() %}
+                    {% if stats is mapping %}
+                    <tr>
+                        <td><strong>{{ label }}</strong></td>
+                        <td>{{ stats.precision|round(3) }}</td>
+                        <td>{{ stats.recall|round(3) }}</td>
+                        <td>{{ stats['f1-score']|round(3) }}</td>
+                        <td>{{ stats.support }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endif %}
+
+{% if artifacts %}
+<h3 class="mt-4">Visualisations Avancées</h3>
+<div class="row">
+    <!-- Confusion Matrix -->
+    {% if artifacts.confusion_matrix %}
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div id="chart-cm" style="height: 400px;"></div>
+                <script>
+                    try {
+                        var cmData = {{ artifacts.confusion_matrix | tojson
+                    }};
+                    Plotly.newPlot('chart-cm', cmData.data, cmData.layout);
+                    } catch (e) { console.error(e); }
+                </script>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Learning Curve -->
+    {% if artifacts.learning_curve %}
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div id="chart-lc" style="height: 400px;"></div>
+                <script>
+                    try {
+                        var lcData = {{ artifacts.learning_curve | tojson
+                    }};
+                    Plotly.newPlot('chart-lc', lcData.data, lcData.layout);
+                    } catch (e) { console.error(e); }
+                </script>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Coefficients (LogReg) -->
+    {% if artifacts.coefficients %}
+    <div class="col-12 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div id="chart-coef" style="height: 500px;"></div>
+                <script>
+                    try {
+                        var coefData = {{ artifacts.coefficients | tojson
+                    }};
+                    Plotly.newPlot('chart-coef', coefData.data, coefData.layout);
+                    } catch (e) { console.error(e); }
+                </script>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
 
 {% if prediction %}
 <div class="card mt-3">
     <div class="card-header">Résultat Prédiction (Sur Exemple)</div>
     <div class="card-body">
-        <pre>{{ prediction | tojson(indent=2) }}</pre>
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Données d'entrée (Exemple)</h6>
+                <pre class="bg-light p-2">{{ example_data | tojson(indent=2) }}</pre>
+            </div>
+            <div class="col-md-6">
+                <h6>Prédiction</h6>
+                <pre class="bg-light p-2">{{ prediction | tojson(indent=2) }}</pre>
+            </div>
+        </div>
     </div>
 </div>
 {% endif %}

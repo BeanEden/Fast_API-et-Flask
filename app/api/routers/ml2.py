@@ -20,7 +20,7 @@ async def tune_model(request: Ml2TuneRequest):
              raise HTTPException(status_code=400, detail="dataset_id requis dans meta")
             
         params = request.params
-        best_model_id, result_summary, metadata = MlAdvancedService.tune_model(
+        best_model_id, result_summary, metadata, artifacts = MlAdvancedService.tune_model(
             dataset_id, 
             target_col=params.target_col,
             model_type=params.model_type,
@@ -32,6 +32,7 @@ async def tune_model(request: Ml2TuneRequest):
         return StandardResponse(
             meta=MetaModel(dataset_id=dataset_id, model_id=best_model_id),
             result=result_summary,
+            artifacts=artifacts,
             report={"status": "Tuning completed", "best_score": result_summary['best_f1_cv']}
         )
     except Exception as e:

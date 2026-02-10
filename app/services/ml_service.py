@@ -12,7 +12,11 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, classification_report, confusion_matrix
+from sklearn.model_selection import learning_curve
+import plotly.express as px
+import plotly.graph_objects as go
+import json
 
 from app.services.dataset_service import DatasetService
 
@@ -51,10 +55,10 @@ class MlService:
         return preprocessor
 
     @staticmethod
-    def train_model(dataset_id: str, target_col: str, model_type: str, test_size: float, seed: int) -> Tuple[str, Dict[str, Any], Dict[str, Any]]:
+    def train_model(dataset_id: str, target_col: str, model_type: str, test_size: float, seed: int) -> Tuple[str, Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
         """
         Entraîne un modèle supervisé (LogReg ou RF).
-        Retourne: model_id, result_dict, metadata_dict
+        Retourne: model_id, result_dict, metadata_dict, artifacts
         """
         df = DatasetService.get_dataset(dataset_id)
         
@@ -115,8 +119,60 @@ class MlService:
             "precision": float(precision_score(y_test, y_pred, zero_division=0)),
             "recall": float(recall_score(y_test, y_pred, zero_division=0)),
             "f1": float(f1_score(y_test, y_pred, zero_division=0)),
-            "auc": float(auc) if auc is not None else None
+            "auc": float(auc) if auc is not None else None,
+            "classification_report": classification_report(y_test, y_pred, output_dict=True)
         }
+        
+        # --- Génération des Artefacts (Graphiques) ---
+        artifacts = {}
+        try:
+            # 1. Matrice de Confusion
+            cm = confusion_matrix(y_test, y_pred)
+            fig_cm = px.imshow(cm, text_auto=True, 
+                               labels=dict(x="Predicted", y="True", color="Count"),
+                               x=['0', '1'], y=['0', '1'],
+                               title="Matrice de Confusion")
+            artifacts["confusion_matrix"] = json.loads(fig_cm.to_json())
+            
+            # 2. Courbes d'apprentissage (Learning Curves)
+            # Attention : c'est coûteux, on réduit le CV et les points
+            train_sizes, train_scores, test_scores = learning_curve(
+                pipeline, X, y, cv=3, scoring='accuracy', n_jobs=-1,
+                train_sizes=np.linspace(0.1, 1.0, 5), random_state=seed
+            )
+            train_mean = np.mean(train_scores, axis=1)
+            test_mean = np.mean(test_scores, axis=1)
+            
+            fig_lc = go.Figure()
+            fig_lc.add_trace(go.Scatter(x=train_sizes, y=train_mean, mode='lines+markers', name='Train Accuracy'))
+            fig_lc.add_trace(go.Scatter(x=train_sizes, y=test_mean, mode='lines+markers', name='Validation Accuracy'))
+            fig_lc.update_layout(title='Courbes d\'apprentissage (Learning Curves)',
+                                 xaxis_title='Taille du dataset d\'entraînement',
+                                 yaxis_title='Accuracy')
+            artifacts["learning_curve"] = json.loads(fig_lc.to_json())
+            
+            # 3. Model Specific Plots
+            if model_type == 'logreg':
+                # Coefficients (Feature Importance for LR)
+                # On doit récupérer les noms de features post-preprocessing
+                try:
+                    feature_names = pipeline.named_steps['preprocessor'].get_feature_names_out()
+                    coefs = pipeline.named_steps['classifier'].coef_[0]
+                    
+                    df_coef = pd.DataFrame({'Feature': feature_names, 'Coefficient': coefs})
+                    df_coef['Abs_Coef'] = df_coef['Coefficient'].abs()
+                    df_coef = df_coef.sort_values(by='Abs_Coef', ascending=False).head(15)
+                    
+                    fig_coef = px.bar(df_coef, x='Coefficient', y='Feature', orientation='h',
+                                      title='Régression Logistique : Top 15 Coefficients',
+                                      color='Coefficient', color_continuous_scale='RdBu')
+                    artifacts["coefficients"] = json.loads(fig_coef.to_json())
+                except:
+                    pass # Skip if feature retrieval fails
+                    
+        except Exception as e:
+            print(f"Erreur génération artefacts: {e}")
+            # On ne bloque pas le retour, on aura juste moins de graphs
         
         # Sauvegarde disque
         model_id = str(uuid.uuid4())
@@ -145,7 +201,7 @@ class MlService:
             "test_samples": len(X_test)
         }
         
-        return model_id, result_summary, metadata
+        return model_id, result_summary, metadata, artifacts
 
     @staticmethod
     def get_metrics(model_id: str) -> Dict[str, Any]:

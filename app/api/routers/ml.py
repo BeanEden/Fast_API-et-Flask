@@ -20,7 +20,7 @@ async def train_model(request: MlTrainRequest):
              raise HTTPException(status_code=400, detail="dataset_id requis dans meta")
             
         params = request.params
-        model_id, result_summary, metadata = MlService.train_model(
+        model_id, result_summary, metadata, artifacts = MlService.train_model(
             dataset_id, 
             params.target_col, 
             params.model_type, 
@@ -31,6 +31,7 @@ async def train_model(request: MlTrainRequest):
         return StandardResponse(
             meta=MetaModel(dataset_id=dataset_id, model_id=model_id),
             result=result_summary,
+            artifacts=artifacts,
             report={"status": "Model trained successfully", "type": params.model_type}
         )
     except KeyError as e:

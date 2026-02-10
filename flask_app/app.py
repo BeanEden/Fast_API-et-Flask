@@ -178,6 +178,8 @@ def ml():
     model_id = request.args.get("model_id")
     metrics = None
     prediction = None
+    artifacts = None
+    example_data = None
 
     if request.method == "POST":
         action = request.form.get("action")
@@ -199,13 +201,15 @@ def ml():
             if resp:
                 model_id = resp["meta"]["model_id"]
                 metrics = resp["result"]["metrics_test"]
+                artifacts = resp.get("artifacts")
                 flash(f"Model trained: {model_id}", "success")
-                return redirect(url_for("ml", dataset_id=dataset_id, model_id=model_id))
+                return render_template("ml.html", dataset_id=dataset_id, model_id=model_id, metrics=metrics, prediction=prediction, artifacts=artifacts)
         
         elif action == "predict":
             model_id = request.form.get("model_id")
             # Dummy data
             data = [{"x1": 0.5, "x2": 5.0, "x3": 0.2, "x4": 100, "x5": 0.5, "x6": 50, "segment": "A"}]
+            example_data = data
             resp = call_api("POST", "/ml/predict", {
                 "meta": {"model_id": model_id},
                 "data": data
@@ -219,7 +223,7 @@ def ml():
          if resp:
              metrics = resp["result"]
 
-    return render_template("ml.html", dataset_id=dataset_id, model_id=model_id, metrics=metrics, prediction=prediction)
+    return render_template("ml.html", dataset_id=dataset_id, model_id=model_id, metrics=metrics, prediction=prediction, artifacts=artifacts, example_data=example_data)
 
 # --- TP5 : ML2 (Advanced) ---
 @app.route("/ml2", methods=["GET", "POST"])
@@ -228,6 +232,8 @@ def ml2():
     model_id = request.args.get("model_id")
     best_params = None
     explanation = None
+    artifacts = None
+    example_data = None
 
     if request.method == "POST":
         action = request.form.get("action")
@@ -248,12 +254,16 @@ def ml2():
             if resp:
                 model_id = resp["meta"]["model_id"]
                 best_params = resp["result"]["best_params"]
+                artifacts = resp.get("artifacts")
+                # metrics extraction logic (optional)
                 flash(f"Model Tuned: {model_id}", "success")
+                return render_template("ml2.html", dataset_id=dataset_id, model_id=model_id, best_params=best_params, explanation=explanation, artifacts=artifacts, metrics=resp["result"].get("metrics_test"))
         
         elif action == "explain":
             model_id = request.form.get("model_id")
             # Dummy instance
             data = {"x1": 2.5, "x2": 1.0, "x3": 2.0, "x4": 100, "x5": 0.1, "x6": 10, "segment": "A"}
+            example_data = data
             resp = call_api("POST", "/ml2/explain-instance", {
                 "meta": {"model_id": model_id},
                 "data": data
@@ -261,7 +271,7 @@ def ml2():
             if resp:
                 explanation = resp["result"]
 
-    return render_template("ml2.html", dataset_id=dataset_id, model_id=model_id, best_params=best_params, explanation=explanation)
+    return render_template("ml2.html", dataset_id=dataset_id, model_id=model_id, best_params=best_params, explanation=explanation, artifacts=artifacts, example_data=example_data)
 
 # --- Pipeline Global (Orchestrateur) ---
 @app.route("/pipeline", methods=["GET", "POST"])
