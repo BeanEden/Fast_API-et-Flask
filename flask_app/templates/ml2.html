@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>TP5: Machine Learning Expert (Tuning & Explain)</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <button type="submit" name="action" value="generate" class="btn btn-primary">1. Générer Dataset (Identique
+                ML)</button>
+        </form>
+    </div>
+    {% if dataset_id %}
+    <div class="col-md-4">
+        <form method="post">
+            <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+            <button type="submit" name="action" value="tune" class="btn btn-warning">2. Optimiser (CV)</button>
+        </form>
+    </div>
+    {% endif %}
+    {% if model_id %}
+    <div class="col-md-4">
+        <form method="post">
+            <input type="hidden" name="model_id" value="{{ model_id }}">
+            <button type="submit" name="action" value="explain" class="btn btn-info">3. Expliquer une
+                Prédiction</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% if best_params %}
+<div class="card mt-3">
+    <div class="card-header">Meilleurs Hyperparamètres (Grid CV)</div>
+    <div class="card-body">
+        <pre>{{ best_params | tojson(indent=2) }}</pre>
+    </div>
+</div>
+{% endif %}
+
+{% if explanation %}
+<div class="card mt-3">
+    <div class="card-header">Explication Locale (Sur Exemple Fixe)</div>
+    <div class="card-body">
+        <h5>Contribution des Features</h5>
+        <ul>
+            {% for item in explanation.get('top_contributors', []) %}
+            <li><b>{{ item.feature }}</b> : {{ item.contribution | round(4) }} ({% if item.contribution > 0 %}POSITIVE{%
+                else %}NEGATIVE{% endif %})</li>
+            {% endfor %}
+        </ul>
+        <p class="text-muted">Note: Une contribution POSITIVE augmente la probabilité de la classe 1.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

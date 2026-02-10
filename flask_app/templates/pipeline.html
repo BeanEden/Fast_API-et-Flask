@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Pipeline d'Automatisation (Orchestrateur)</h2>
+<p class="lead">Gérez tout le cycle de vie de la donnée depuis une seule interface.</p>
+
+<!-- 1. Sélection / Génération Dataset -->
+<div class="card mb-3">
+    <div class="card-header bg-primary text-white">1. Initialisation</div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('pipeline') }}" class="row g-3 align-items-center">
+            <div class="col-auto">
+                <label for="phase" class="col-form-label">Type de Dataset :</label>
+            </div>
+            <div class="col-auto">
+                <select name="phase" id="phase" class="form-select">
+                    <option value="ml" selected>Complex (ML - Requires Cleaning)</option>
+                    <option value="clean">Raw (Need Clean)</option>
+                    <option value="eda">Standard (For EDA)</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" name="action" value="generate" class="btn btn-outline-primary">Générer Nouveau
+                    Dataset</button>
+            </div>
+        </form>
+
+        {% if dataset_id %}
+        <div class="alert alert-info mt-3">
+            <strong>Dataset Actif :</strong> {{ dataset_id }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if dataset_id %}
+<!-- 2. Pipeline Steps -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+
+    <!-- Step Clean -->
+    <div class="col">
+        <div class="card h-100 {% if cleaner_id %}border-success{% endif %}">
+            <div class="card-header">Nettoyage (Clean)</div>
+            <div class="card-body">
+                <p>Imputation, Outliers, Encodage One-Hot.</p>
+                {% if cleaner_id %}
+                <span class="badge bg-success mb-2">Terminé</span>
+                <small class="d-block text-muted">ID: {{ cleaner_id }}</small>
+                {% else %}
+                <span class="badge bg-warning text-dark mb-2">En Attente</span>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('pipeline') }}">
+                    <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+                    <!-- Preserve state -->
+                    <input type="hidden" name="cleaner_id" value="{{ cleaner_id if cleaner_id else '' }}">
+                    <input type="hidden" name="model_id" value="{{ model_id if model_id else '' }}">
+                    <input type="hidden" name="eda_done" value="{{ eda_done if eda_done else '' }}">
+                    <input type="hidden" name="mv_done" value="{{ mv_done if mv_done else '' }}">
+                    <input type="hidden" name="ml_metrics" value="{{ ml_metrics if ml_metrics else '' }}">
+
+                    <button type="submit" name="action" value="clean" class="btn btn-primary w-100" {% if cleaner_id
+                        %}disabled{% endif %}>
+                        Lancer Nettoyage
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step EDA -->
+    <div class="col">
+        <div class="card h-100 {% if eda_done %}border-success{% endif %}">
+            <div class="card-header">Exploration (EDA)</div>
+            <div class="card-body">
+                <p>Statistiques descriptives.</p>
+                {% if eda_done %}
+                <span class="badge bg-success mb-2">Terminé</span>
+                {% else %}
+                <span class="badge bg-warning text-dark mb-2">En Attente</span>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('pipeline') }}">
+                    <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+                    <input type="hidden" name="cleaner_id" value="{{ cleaner_id if cleaner_id else '' }}">
+                    <input type="hidden" name="model_id" value="{{ model_id if model_id else '' }}">
+                    <input type="hidden" name="mv_done" value="{{ mv_done if mv_done else '' }}">
+                    <input type="hidden" name="ml_metrics" value="{{ ml_metrics if ml_metrics else '' }}">
+
+                    <button type="submit" name="action" value="eda" class="btn btn-primary w-100">
+                        Générer Rapport
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step MV -->
+    <div class="col">
+        <div class="card h-100 {% if mv_done %}border-success{% endif %}">
+            <div class="card-header">Multivarié (MV)</div>
+            <div class="card-body">
+                <p>PCA (2D) & KMeans (k=3).</p>
+                {% if mv_done %}
+                <span class="badge bg-success mb-2">Terminé</span>
+                {% else %}
+                <span class="badge bg-warning text-dark mb-2">En Attente</span>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('pipeline') }}">
+                    <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+                    <input type="hidden" name="cleaner_id" value="{{ cleaner_id if cleaner_id else '' }}">
+                    <input type="hidden" name="model_id" value="{{ model_id if model_id else '' }}">
+                    <input type="hidden" name="eda_done" value="{{ eda_done if eda_done else '' }}">
+                    <input type="hidden" name="ml_metrics" value="{{ ml_metrics if ml_metrics else '' }}">
+
+                    <button type="submit" name="action" value="mv" class="btn btn-primary w-100">
+                        Lancer PCA/KMeans
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step ML -->
+    <div class="col">
+        <div class="card h-100 {% if ml_metrics %}border-success{% endif %}">
+            <div class="card-header">Machine Learning (ML)</div>
+            <div class="card-body">
+                <p>Entraînement Random Forest.</p>
+                {% if ml_metrics %}
+                <div class="alert alert-success py-1">Acc: {{ ml_metrics }}</div>
+                <small class="d-block text-muted">Model ID: {{ model_id }}</small>
+                {% else %}
+                <span class="badge bg-warning text-dark mb-2">En Attente</span>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('pipeline') }}">
+                    <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+                    <input type="hidden" name="cleaner_id" value="{{ cleaner_id if cleaner_id else '' }}">
+                    <input type="hidden" name="eda_done" value="{{ eda_done if eda_done else '' }}">
+                    <input type="hidden" name="mv_done" value="{{ mv_done if mv_done else '' }}">
+
+                    <button type="submit" name="action" value="ml" class="btn btn-primary w-100">
+                        Entraîner Modèle
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endif %}
+
+{% endblock %}

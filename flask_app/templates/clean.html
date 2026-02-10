@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>TP1: Nettoyage de Données</h2>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <form method="post">
+            <input type="hidden" name="action" value="generate">
+            <button type="submit" class="btn btn-primary">1. Générer Dataset (Dirty)</button>
+        </form>
+    </div>
+    {% if dataset_id %}
+    <div class="col-md-4">
+        <form method="post">
+            <input type="hidden" name="action" value="fit">
+            <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+            <button type="submit" class="btn btn-warning">2. Entraîner Nettoyeur (Fit)</button>
+        </form>
+    </div>
+    {% endif %}
+    {% if cleaner_id %}
+    <div class="col-md-4">
+        <form method="post">
+            <input type="hidden" name="action" value="transform">
+            <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+            <input type="hidden" name="cleaner_id" value="{{ cleaner_id }}">
+            <button type="submit" class="btn btn-success">3. Appliquer (Transform)</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% if report %}
+<div class="card mb-3">
+    <div class="card-header">Rapport de Qualité / Transformation</div>
+    <div class="card-body">
+        <pre>{{ report | tojson(indent=2) }}</pre>
+    </div>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="card">
+    <div class="card-header">Données Nettoyées (Aperçu 10 lignes)</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr>
+                        {% for key in result[0].keys() %}
+                        <th>{{ key }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in result[:10] %}
+                    <tr>
+                        {% for val in row.values() %}
+                        <td>{{ val }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

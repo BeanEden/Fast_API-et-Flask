@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>TP2: EDA (Exploratory Data Analysis)</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <button type="submit" name="action" value="generate" class="btn btn-primary">1. Générer Dataset EDA</button>
+        </form>
+    </div>
+    {% if dataset_id %}
+    <div class="col-md-4">
+        <form method="post" class="row g-3">
+            <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+            <div class="col-auto">
+                <label for="column_name" class="form-label">Variable</label>
+                <select class="form-select" name="column_name" id="column_name">
+                    {% for col in columns %}
+                    <option value="{{ col }}" {% if col==selected_column %}selected{% endif %}>{{ col }}</option>
+                    {% endfor %}
+                    {% if not columns %}
+                    <option value="income" selected>income (Default)</option>
+                    {% endif %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <label for="plot_type" class="form-label">Type de Graphique</label>
+                <select class="form-select" name="plot_type" id="plot_type">
+                    <option value="histogram" {% if plot_type=='histogram' %}selected{% endif %}>Histogramme</option>
+                    <option value="boxplot" {% if plot_type=='boxplot' %}selected{% endif %}>Boxplot</option>
+                    <option value="barplot" {% if plot_type=='barplot' %}selected{% endif %}>Barplot</option>
+                </select>
+            </div>
+            <div class="col-auto align-self-end">
+                <button type="submit" name="action" value="analyze" class="btn btn-success">2. Analyser</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% if summary %}
+<div class="card mt-3">
+    <div class="card-header">Statistiques Descriptives ({{ selected_column }})</div>
+    <div class="card-body">
+        <pre>{{ summary | tojson(indent=2) }}</pre>
+    </div>
+</div>
+{% endif %}
+
+{% if plots %}
+<h3>Visualisations</h3>
+<div class="row">
+    {% for plot_id, plot_data in plots.items() %}
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header">{{ plot_id }}</div>
+            <div class="card-body">
+                <div id="chart-{{loop.index}}"></div>
+                <!-- Insertion Script JS local pour chaque plot -->
+                <script>
+                    (function () {
+                        try {
+                            var plotData = {{ plot_data | tojson
+                        }};
+                    console.log("Rendering chart-{{loop.index}}", plotData);
+                    if (typeof Plotly === 'undefined') {
+                        console.error("Plotly is not loaded");
+                        document.getElementById('chart-{{loop.index}}').innerText = "Error: Plotly library not loaded.";
+                        return;
+                    }
+                    Plotly.newPlot('chart-{{loop.index}}', plotData.data, plotData.layout);
+                        } catch (e) {
+                        console.error("Error rendering chart-{{loop.index}}:", e);
+                        document.getElementById('chart-{{loop.index}}').innerText = "Error: " + e.message;
+                    }
+                    }) ();
+                </script>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

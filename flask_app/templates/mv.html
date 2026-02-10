@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>TP3: Analyse Multivariée (MV)</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <button type="submit" name="action" value="generate" class="btn btn-primary">1. Générer Dataset MV</button>
+        </form>
+    </div>
+    {% if dataset_id %}
+    <div class="col-md-4">
+        <form method="post">
+            <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+            <button type="submit" name="action" value="pca" class="btn btn-success">2. Exécuter PCA</button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <form method="post">
+            <input type="hidden" name="dataset_id" value="{{ dataset_id }}">
+            <button type="submit" name="action" value="kmeans" class="btn btn-warning">3. Clustering KMeans</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% if pca_result %}
+<div class="card mt-3">
+    <div class="card-header">PCA (Résultats)</div>
+    <div class="card-body">
+        <p>Variance Totale Expliquée: <b>{{ pca_result['total_variance_explained'] }}</b></p>
+        <div id="pca-plot"></div>
+        <script>
+            // On peut plot PC1 vs PC2 rapidement
+            var data = [{
+                x: {{ pca_result['projection_sample'] | map(attribute = 'PC1') | list | tojson }},
+            y: { { pca_result['projection_sample'] | map(attribute = 'PC2') | list | tojson } },
+            mode: 'markers',
+                type: 'scatter',
+                    marker: { size: 12 }
+            }];
+            var layout = { title: 'Projection PCA (PC1 vs PC2)' };
+            Plotly.newPlot('pca-plot', data, layout);
+        </script>
+    </div>
+</div>
+{% endif %}
+
+{% if kmeans_result %}
+<div class="card mt-3">
+    <div class="card-header">KMeans (Résultats)</div>
+    <div class="card-body">
+        <p>Silhouette Score: <b>{{ kmeans_result['silhouette_score'] }}</b></p>
+        <p>Distribution Clusters: {{ kmeans_result['cluster_distribution'] | tojson }}</p>
+        <div id="kmeans-plot"></div>
+        <script>
+            // On plot les labels (sample)
+            // Attention: ici on a juste un histogramme des labels
+            var labels = {{ kmeans_result['labels_sample'] | tojson }};
+            var data = [{
+                x: labels,
+                type: 'histogram'
+            }];
+            var layout = { title: 'Répartition des Clusters (Sample 50)' };
+            Plotly.newPlot('kmeans-plot', data, layout);
+        </script>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Service Backend (FastAPI + Jupyter)
+  fastapi-ds-project:
+    build: .
+    container_name: fastapi_backend
+    ports:
+      - "8000:8000" # API Port
+      - "8888:8888" # Jupyter Port
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: ./start.sh # Lance uvicorn + jupyter
+
+  # Service Frontend (Flask)
+  flask-frontend:
+    build: .
+    container_name: flask_frontend
+    ports:
+      - "5000:5000" # Flask Port
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      # L'URL interne du container backend (nom du service)
+      - API_BACKEND_URL=http://fastapi-ds-project:8000
+    command: python flask_app/app.py
+    depends_on:
+      - fastapi-ds-project

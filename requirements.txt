@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+plotly
+requests
+jupyter
+ipykernel
+nbconvert
+pydantic
+flask
+gunicorn
