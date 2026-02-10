@@ -167,6 +167,30 @@
 <div class="card mt-3">
     <div class="card-header">Explication Locale (Sur Exemple Fixe)</div>
     <div class="card-body">
+        <div class="row">
+            <!-- Input Data -->
+            <div class="col-md-6 mb-3">
+                <h6>Données d'entrée (Exemple)</h6>
+                <pre class="bg-light p-2">{{ example_data | tojson(indent=2) }}</pre>
+            </div>
+
+            <!-- Prediction Result -->
+            <div class="col-md-6 mb-3">
+                <h6>Résultat Prédiction</h6>
+                <ul class="list-group">
+                    <li class="list-group-item"><b>Classe Prédite :</b> {{ explanation.prediction }}</li>
+                    <li class="list-group-item"><b>Probabilité (Classe 1) :</b> {{ explanation.probability | round(4) }}
+                    </li>
+                </ul>
+                {% if explanation.note %}
+                <small class="text-muted mt-2 d-block">{{ explanation.note }}</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Explanations -->
         <h5>Contribution des Features</h5>
         <ul>
             {% for item in explanation.get('top_contributors', []) %}

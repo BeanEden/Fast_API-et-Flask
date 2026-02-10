@@ -311,7 +311,9 @@ class MlAdvancedService:
             
             explanation = {
                 "base_value": float(classifier.intercept_[0]),
-                "top_contributors": contr_list[:10]
+                "top_contributors": contr_list[:10],
+                "prediction": int(pred),
+                "probability": float(proba)
             }
             
         elif info['type'] == 'rf':
@@ -321,7 +323,8 @@ class MlAdvancedService:
             explanation = {
                 "note": "Explication locale par décomposition exacte non disponible pour RF sans librairie tierce (SHAP).",
                 "prediction": int(pred),
-                "probability": float(proba)
+                "probability": float(proba),
+                "top_contributors": [] # Empty list to avoid template error if loop exists
             }
             
         return explanation
