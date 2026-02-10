@@ -4,7 +4,7 @@ Bienvenue dans ce projet de Data Science modulaire, conçu pour illustrer l'arch
 
 ---
 
-## 🛠️ Architecture & Technologies
+## Architecture & Technologies
 
 Le projet est divisé en deux parties principales qui communiquent via API REST :
 
@@ -25,7 +25,7 @@ Le projet est divisé en deux parties principales qui communiquent via API REST 
 
 ---
 
-## 🚀 Installation et Lancement
+## Installation et Lancement
 
 ### Option 1 : Via Docker (Recommandé) ✨
 
@@ -39,6 +39,11 @@ La méthode la plus simple pour lancer tout l'environnement sans gérer les dép
 3.  Accédez à l'application :
     *   **Frontend (Flask)** : [http://localhost:5000](http://localhost:5000)
     *   **Backend (FastAPI - Swagger UI)** : [http://localhost:8000/docs](http://localhost:8000/docs)
+    *   **Jupyter Notebook** : [http://localhost:8888/tree](http://localhost:8888/tree)
+
+![Accueil flask](Livrables\flask.png)
+![Accueil fastapi](Livrables\Accueil_fastapi.png)
+![Accueil jupyter](Livrables\notebook.png)
 
 ### Option 2 : Lancement Local (Développement)
 
@@ -56,6 +61,7 @@ Si vous préférez lancer les services manuellement dans votre environnement Pyt
     uvicorn app.main:app --reload --port 8000
     ```
 
+
 3.  **Lancer le Frontend (Flask)** dans un *autre* terminal :
     ```bash
     # Sur Windows Powershell
@@ -65,7 +71,7 @@ Si vous préférez lancer les services manuellement dans votre environnement Pyt
 
 ---
 
-## 📚 Détails des TPs
+## Détails des TPs
 
 Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
 
@@ -77,8 +83,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   Traitement des outliers (Suppression, Clip).
     *   Encodage des variables catégorielles (One-Hot).
 
-*(Ajouter une image de l'interface TP1 ici)*
-`![Interface TP1 Clean](chemin/vers/image_tp1.png)`
+![Interface TP1 Clean](Livrables\TP1\dataset-generate.png)
 
 ### 2. TP2 : Analyse Exploratoire (EDA)
 *   **Objectif** : Comprendre la structure des données via des statistiques et des visualisations.
@@ -90,8 +95,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
         *   Barplots (Fréquences).
     *   Matrice de corrélation.
 
-*(Ajouter une image des graphiques TP2 ici)*
-`![Interface TP2 EDA](chemin/vers/image_tp2.png)`
+![Interface TP2 EDA](Livrables\TP2\eda-summary.png)
 
 ### 3. TP3 : Analyse Multivariée (MV)
 *   **Objectif** : Réduire la dimensionnalité et découvrir des structures cachées (clustering).
@@ -99,8 +103,8 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   **ACP (PCA)** : Analyse en Composantes Principales pour visualiser les données en 2D.
     *   **K-Means** : Algorithme de clustering non supervisé pour segmenter les données.
 
-*(Ajouter une image du cluster plot TP3 ici)*
-`![Interface TP3 PCA/KMeans](chemin/vers/image_tp3.png)`
+
+![Interface TP3 PCA/KMeans](Livrables\TP3\mv-pca-fit-transform.png)`
 
 ### 4. TP4 : Machine Learning Baseline (ML)
 *   **Objectif** : Entraîner des modèles prédictifs supervisés.
@@ -110,8 +114,8 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   Affichage des métriques de performance (Accuracy, F1-Score, Matrice de confusion).
     *   Prédiction sur de nouvelles données.
 
-*(Ajouter une image des métriques TP4 ici)*
-`![Interface TP4 ML](chemin/vers/image_tp4.png)`
+
+![Interface TP4 ML](Livrables\TP4\ml-predict-log-reg.png)
 
 ### 5. TP5 : ML Avancé & Interprétabilité (ML2)
 *   **Objectif** : Optimiser les modèles et expliquer leurs décisions.
@@ -119,12 +123,11 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   **Hyperparameter Tuning** : Recherche des meilleurs paramètres (Grid Search).
     *   **Explainability** : Comprendre pourquoi le modèle a pris une décision pour une instance donnée (feature importance locale).
 
-*(Ajouter une image de l'explication ML2 ici)*
-`![Interface TP5 Tuning](chemin/vers/image_tp5.png)`
+![Interface TP5 Tuning](Livrables\TP5\ml2-tuning.png)`
 
 ---
 
-## 📂 Structure du Projet
+## Structure du Projet
 
 ```bash
 /
