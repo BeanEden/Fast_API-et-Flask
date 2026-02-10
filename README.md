@@ -124,7 +124,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   **Hyperparameter Tuning** : Recherche des meilleurs paramètres (Grid Search).
     *   **Explainability** : Comprendre pourquoi le modèle a pris une décision pour une instance donnée (feature importance locale).
 
-![Interface TP5 Tuning](Livrables/TP5/ml2-tuning.png)`
+![Interface TP5 Tuning](Livrables/TP5/ml2-tune.png)`
 
 ---
 
