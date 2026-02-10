@@ -41,9 +41,10 @@ La méthode la plus simple pour lancer tout l'environnement sans gérer les dép
     *   **Backend (FastAPI - Swagger UI)** : [http://localhost:8000/docs](http://localhost:8000/docs)
     *   **Jupyter Notebook** : [http://localhost:8888/tree](http://localhost:8888/tree)
 
-![Accueil flask](Livrables\flask.png)
-![Accueil fastapi](Livrables\Accueil_fastapi.png)
-![Accueil jupyter](Livrables\notebook.png)
+![Accueil flask](Livrables/flask.png)
+![Accueil flask](Livrables/TP5/tp5_flask.png)
+![Accueil fastapi](Livrables/Accueil_fastapi.png)
+![Accueil jupyter](Livrables/notebook.png)
 
 ### Option 2 : Lancement Local (Développement)
 
@@ -52,7 +53,7 @@ Si vous préférez lancer les services manuellement dans votre environnement Pyt
 1.  **Créer un environnement virtuel** et installer les dépendances :
     ```bash
     python -m venv .venv
-    source .venv/bin/activate  # Sur Windows: .venv\Scripts\activate
+    source .venv/bin/activate  # Sur Windows: .venv/Scripts/activate
     pip install -r requirements.txt
     ```
 
@@ -83,7 +84,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   Traitement des outliers (Suppression, Clip).
     *   Encodage des variables catégorielles (One-Hot).
 
-![Interface TP1 Clean](Livrables\TP1\dataset-generate.png)
+![Interface TP1 Clean](Livrables/TP1/dataset-generate.png)
 
 ### 2. TP2 : Analyse Exploratoire (EDA)
 *   **Objectif** : Comprendre la structure des données via des statistiques et des visualisations.
@@ -95,7 +96,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
         *   Barplots (Fréquences).
     *   Matrice de corrélation.
 
-![Interface TP2 EDA](Livrables\TP2\eda-summary.png)
+![Interface TP2 EDA](Livrables/TP2/eda-summary.png)
 
 ### 3. TP3 : Analyse Multivariée (MV)
 *   **Objectif** : Réduire la dimensionnalité et découvrir des structures cachées (clustering).
@@ -104,7 +105,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   **K-Means** : Algorithme de clustering non supervisé pour segmenter les données.
 
 
-![Interface TP3 PCA/KMeans](Livrables\TP3\mv-pca-fit-transform.png)`
+![Interface TP3 PCA/KMeans](Livrables/TP3/mv-pca-fit-transform.png)`
 
 ### 4. TP4 : Machine Learning Baseline (ML)
 *   **Objectif** : Entraîner des modèles prédictifs supervisés.
@@ -115,7 +116,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   Prédiction sur de nouvelles données.
 
 
-![Interface TP4 ML](Livrables\TP4\ml-predict-log-reg.png)
+![Interface TP4 ML](Livrables/TP4/ml-predict-log-reg.png)
 
 ### 5. TP5 : ML Avancé & Interprétabilité (ML2)
 *   **Objectif** : Optimiser les modèles et expliquer leurs décisions.
@@ -123,7 +124,7 @@ Le projet est structuré autour de 5 Travaux Pratiques (TPs) progressifs.
     *   **Hyperparameter Tuning** : Recherche des meilleurs paramètres (Grid Search).
     *   **Explainability** : Comprendre pourquoi le modèle a pris une décision pour une instance donnée (feature importance locale).
 
-![Interface TP5 Tuning](Livrables\TP5\ml2-tuning.png)`
+![Interface TP5 Tuning](Livrables/TP5/ml2-tuning.png)`
 
 ---
 
